@@ -66,11 +66,11 @@ A spike detector or peak detector, it isolates each signal from its neighbours. 
 
 **b. [0 0 1]**
 
-[0 0 1] is a right shift kernel - it shifts the entire signal one position to the right. 
+[0 0 1] is a left shift kernel - This filter ignores the left and center pixels and copies the value from the right neighbor (i + 1) into the current position (i). Pulling values from the right causes the entire signal to shift one pixel to the left.
 
 **c. [1 0 0]**
 
-[0 0 1] is a left shift kernel - it shifts the entire signal one position to the left. 
+[1 0 0] is a right shift kernel - This filter ignores the center and right pixels and copies the value from the left neighbor (i - 1) into the current position (i). Pulling values from the left causes the entire signal to shift one pixel to the right.
 
 **d. [-1/2 0 1/2]**
 
@@ -228,23 +228,23 @@ This brings us to the total of:
 
 We need to run a block for each output tile. So we run 
 
-`[(N + T - 1)/1, (N + T - 1)/1]` blocks. 
+`[(N + T - 1)/T, (N + T - 1)/T]` blocks. 
 
 **b. How many threads are needed per block?**
 
 Each block is of size IN_TILE. Since the out tile is of size T, the in tile is `T + 2r`, where `r = (M-1)/2`.
 
-So `(T + (M-1)/2) x (T + (M-1)/2)` threads per block. 
+So `(T + (M-1)) x (T + (M-1))` threads per block. 
 
 **c. How much shared memory is needed per block?**
 
-Each block needs `IN_TILE x IN_TILE x 4 bytes` for shared memory, so `(T + (M-1)/2) x (T + (M-1)/2) x 4 bytes`   
+Each block needs `IN_TILE x IN_TILE x 4 bytes` for shared memory, so `(T + (M-1)) x (T + (M-1)) x 4 bytes`   
 
 **d. Repeat the same questions if you were using the kernel in Fig. 7.15.**
 
 Each output tile will have its own block, so for the grid size, nothing changes:
 
-`[(N + T - 1)/1, (N + T - 1)/1]`
+`[(N + T - 1)/T, (N + T - 1)/T]`
 
 But now each block will be of size `T x T`.
 
